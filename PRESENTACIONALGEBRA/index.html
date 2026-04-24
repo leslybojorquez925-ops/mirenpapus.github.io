@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Métodos de Solución de Sistemas de Ecuaciones Lineales · TecNM Tijuana</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ===== CSS VARIABLES ===== */
+  :root {
+    --tecNM-red:    #c0392b;
+    --tecNM-gold:   #f39c12;
+    --tecNM-blue:   #1a237e;
+    --tecNM-cyan:   #00bcd4;
+    --tecNM-green:  #00e676;
+    --mono: 'Share Tech Mono', monospace;
+
+    /* DARK THEME (default) */
+    --bg-primary:   #06091a;
+    --bg-secondary: #0a0e1a;
+    --bg-card:      rgba(255,255,255,0.03);
+    --bg-panel:     rgba(255,255,255,0.04);
+    --border-color: rgba(255,255,255,0.08);
+    --text-primary: #e8eaf6;
+    --text-secondary: #b0bec5;
+    --text-muted:   #546e7a;
+    --text-accent:  #90caf9;
+    --topbar-bg:    linear-gradient(90deg, #0d1b5e 0%, #0a1a4a 60%, #091525 100%);
+    --topbar-border: var(--tecNM-red);
+    --matrix-bg:    rgba(0,0,0,0.35);
+    --matrix-border: rgba(0,188,212,0.25);
+    --code-bg:      #050810;
+    --formula-bg:   rgba(26,35,126,0.35);
+    --formula-border: rgba(26,35,126,0.7);
+    --formula-text: #90caf9;
+    --member-dot:   var(--tecNM-cyan);
+    --slide-bg:     #0a0e1a;
+    --header-bg:    var(--tecNM-red);
+    --header-text:  #fff;
+    --table-th-bg:  rgba(192,57,43,0.25);
+    --table-th-txt: #ef9a9a;
+    --table-border: rgba(255,255,255,0.07);
+    --table-td-alt: rgba(255,255,255,0.025);
+    --bottom-bg:    rgba(0,0,0,0.55);
+    --bottom-border: rgba(255,255,255,0.05);
+    --bottom-text:  #37474f;
+    --step-btn-bg:  rgba(0,188,212,0.1);
+    --back-btn-bg:  rgba(255,255,255,0.15);
+    --team-bg:      linear-gradient(180deg, rgba(26,35,126,0.18) 0%, rgba(0,0,0,0.45) 100%);
+    --theme-toggle-icon: '☀';
+  }
+
+  /* ===== LIGHT THEME ===== */
+  body.light-theme {
+    --bg-primary:   #f0f4ff;
+    --bg-secondary: #f5f7ff;
+    --bg-card:      rgba(255,255,255,0.85);
+    --bg-panel:     rgba(255,255,255,0.9);
+    --border-color: rgba(26,35,126,0.12);
+    --text-primary: #0d1b5e;
+    --text-secondary: #2c3e6b;
+    --text-muted:   #6b7baa;
+    --text-accent:  #1a237e;
+    --topbar-bg:    linear-gradient(90deg, #1a237e 0%, #1e2f9e 60%, #243bb5 100%);
+    --topbar-border: var(--tecNM-gold);
+    --matrix-bg:    rgba(240,244,255,0.9);
+    --matrix-border: rgba(26,35,126,0.25);
+    --code-bg:      #e8edf8;
+    --formula-bg:   rgba(26,35,126,0.07);
+    --formula-border: rgba(26,35,126,0.25);
+    --formula-text: #1a237e;
+    --member-dot:   var(--tecNM-blue);
+    --slide-bg:     #f0f4ff;
+    --header-bg:    var(--tecNM-blue);
+    --header-text:  #fff;
+    --table-th-bg:  rgba(26,35,126,0.15);
+    --table-th-txt: #1a237e;
+    --table-border: rgba(26,35,126,0.1);
+    --table-td-alt: rgba(26,35,126,0.03);
+    --bottom-bg:    rgba(255,255,255,0.8);
+    --bottom-border: rgba(26,35,126,0.12);
+    --bottom-text:  #7b8fc9;
+    --step-btn-bg:  rgba(26,35,126,0.08);
+    --back-btn-bg:  rgba(255,255,255,0.25);
+    --team-bg:      linear-gradient(180deg, rgba(26,35,126,0.05) 0%, rgba(255,255,255,0.6) 100%);
+    --theme-toggle-icon: '🌙';
+  }
+
+  /* ===== METHOD THEMES ===== */
+  body.method-gauss        { --method-accent: var(--tecNM-red);   --method-accent-rgb: 192,57,43; }
+  body.method-gauss-jordan { --method-accent: var(--tecNM-cyan);  --method-accent-rgb: 0,188,212; }
+  body.method-inversa      { --method-accent: var(--tecNM-gold);  --method-accent-rgb: 243,156,18; }
+  body.method-cramer       { --method-accent: var(--tecNM-green); --method-accent-rgb: 0,230,118; }
+
+  body.method-gauss        .slide-header { background: var(--tecNM-red) !important; }
+  body.method-gauss-jordan .slide-header { background: linear-gradient(90deg, #00838f, #00bcd4) !important; }
+  body.method-inversa      .slide-header { background: linear-gradient(90deg, #e67e00, var(--tecNM-gold)) !important; }
+  body.method-cramer       .slide-header { background: linear-gradient(90deg, #00b248, var(--tecNM-green)) !important; }
+
+  body.method-gauss        .panel-title { color: #ef9a9a !important; }
+  body.method-gauss-jordan .panel-title { color: var(--tecNM-cyan) !important; }
+  body.method-inversa      .panel-title { color: var(--tecNM-gold) !important; }
+  body.method-cramer       .panel-title { color: var(--tecNM-green) !important; }
+
+  /* ===== BASE ===== */
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+
+  .sr-only { position: absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+  /* ===== THEME TOGGLE ===== */
+  .theme-toggle {
+    position: fixed; top: 12px; right: 14px; z-index: 9999;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    width: 36px; height: 36px; border-radius: 50%;
+    font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .theme-toggle:hover { transform: scale(1.1); background: rgba(255,255,255,0.2); }
+  body.light-theme .theme-toggle {
+    background: rgba(26,35,126,0.12);
+    border-color: rgba(26,35,126,0.3);
+    color: var(--tecNM-blue);
+  }
+
+  /* ===== SLIDES ===== */
+  .slide { display: none; min-height: 100vh; position: relative; overflow: hidden; }
+  .slide.active { display: flex; flex-direction: column; }
+
+  /* ===== PORTADA ===== */
+  #slide-portada {
+    background: var(--bg-primary);
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 100vh;
+    transition: background 0.4s ease;
+  }
+
+  body.light-theme #slide-portada {
+    background: linear-gradient(160deg, #e8eeff 0%, #f0f4ff 35%, #f5f7ff 60%, #edf1ff 100%);
+  }
+
+  /* ---- Fondo geométrico ---- */
+  .geo-bg {
+    position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .geo-bg svg { width: 100%; height: 100%; }
+  body.light-theme .geo-bg svg { opacity: 0.08; }
+  body:not(.light-theme) .geo-bg svg { opacity: 0.12; }
+
+  /* ---- Partículas ---- */
+  .particles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0%   { transform: translateY(100vh) translateX(0);   opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(-10vh) translateX(60px); opacity: 0; }
+  }
+  body.light-theme .particle { opacity: 0.3 !important; }
+
+  /* ===== BARRA SUPERIOR INSTITUCIONAL ===== */
+  .inst-top-bar {
+    position: relative; z-index: 10;
+    background: var(--topbar-bg);
+    border-bottom: 3px solid var(--topbar-border);
+    display: flex; align-items: stretch;
+    transition: all 0.4s ease;
+  }
+  .inst-top-bar .bar-accent-left {
+    width: 5px; flex-shrink: 0;
+    background: linear-gradient(180deg, var(--tecNM-gold), var(--tecNM-red));
+  }
+  .inst-top-bar .bar-content {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 10px 18px 10px 14px;
+    gap: 12px;
+  }
+  .bar-logo-area {
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  /* ---- Logo Real ITT con imagen ---- */
+  .tecNM-logo-wrap {
+    width: 62px; height: 62px;
+    background: #fff;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(192,57,43,0.45), 0 0 40px rgba(0,188,212,0.18), inset 0 0 0 1px rgba(255,255,255,0.6);
+    overflow: hidden;
+    padding: 4px;
+  }
+  .tecNM-logo-wrap img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  /* Fallback SVG logo when img not available */
+  .tecNM-logo-svg { width: 52px; height: 52px; display: none; }
+
+  .inst-names { display: flex; flex-direction: column; gap: 3px; }
+  .inst-name-main {
+    font-family: 'Orbitron', monospace;
+    font-size: 9.5px; font-weight: 700;
+    color: #fff;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .inst-name-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 9px; font-weight: 600;
+    color: var(--tecNM-cyan);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+
+  .bar-right-info {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+  }
+  .course-tag {
+    font-family: var(--mono);
+    font-size: 9px; color: var(--tecNM-gold);
+    letter-spacing: 1px;
+    background: rgba(243,156,18,0.12);
+    border: 1px solid rgba(243,156,18,0.35);
+    padding: 2px 9px; border-radius: 3px;
+  }
+  .dept-tag {
+    font-family: var(--mono); font-size: 8px;
+    color: rgba(255,255,255,0.5); letter-spacing: 1.2px;
+  }
+
+  /* ---- Franja de colores TecNM ---- */
+  .color-stripe {
+    position: relative; z-index: 5;
+    display: flex; height: 4px;
+    flex-shrink: 0;
+  }
+  .color-stripe span { flex: 1; }
+
+  /* ===== CUERPO CENTRAL PORTADA ===== */
+  .portada-main {
+    position: relative; z-index: 5;
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px 20px 0;
+    text-align: center;
+  }
+
+  /* Badge programa */
+  .prog-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,188,212,0.09);
+    border: 1px solid rgba(0,188,212,0.32);
+    color: var(--tecNM-cyan);
+    padding: 5px 18px; border-radius: 20px;
+    font-size: 9.5px; letter-spacing: 3px; font-weight: 700;
+    margin-bottom: 18px;
+    font-family: 'Rajdhani', sans-serif;
+    animation: fadeSlideDown 0.8s ease both;
+  }
+  body.light-theme .prog-badge {
+    background: rgba(26,35,126,0.07);
+    border-color: rgba(26,35,126,0.28);
+    color: var(--tecNM-blue);
+  }
+  .prog-badge::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1.5s ease infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.55); }
+  }
+
+  /* Canvas 3D */
+  .canvas-3d-wrapper {
+    width: 100%; max-width: 620px;
+    height: 175px; position: relative;
+    margin-bottom: 20px;
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(0,188,212,0.14);
+    background: rgba(0,0,0,0.22);
+    animation: fadeSlideUp 1s ease 0.3s both;
+  }
+  body.light-theme .canvas-3d-wrapper {
+    border-color: rgba(26,35,126,0.18);
+    background: rgba(26,35,126,0.05);
+  }
+  #canvas3d { width: 100%; height: 100%; display: block; }
+  .canvas-label {
+    position: absolute; bottom: 8px; right: 10px;
+    font-family: var(--mono); font-size: 8.5px;
+    color: rgba(0,188,212,0.5);
+    letter-spacing: 1px;
+    pointer-events: none;
+  }
+  body.light-theme .canvas-label { color: rgba(26,35,126,0.45); }
+
+  /* ===== TÍTULO PRINCIPAL ===== */
+  .main-title-wrap {
+    max-width: 720px;
+    margin-bottom: 18px;
+    animation: fadeSlideUp 1s ease 0.5s both;
+  }
+  .main-title-label {
+    font-family: var(--mono);
+    font-size: 9.5px; color: var(--tecNM-red);
+    letter-spacing: 4px; text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .main-title-label::before,
+  .main-title-label::after {
+    content: '';
+    height: 1px; flex: 1; max-width: 55px;
+    background: linear-gradient(90deg, transparent, var(--tecNM-red));
+  }
+  .main-title-label::after { background: linear-gradient(270deg, transparent, var(--tecNM-red)); }
+
+  h1.main-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(15px, 3.2vw, 21px);
+    font-weight: 700;
+    line-height: 1.38;
+    background: linear-gradient(135deg, #ffffff 0%, #b3e5fc 30%, var(--tecNM-cyan) 55%, var(--tecNM-gold) 85%, #fff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  body.light-theme h1.main-title {
+    background: linear-gradient(135deg, #0d1b5e 0%, #1a237e 30%, #0077a8 55%, #e67e00 85%, #0d1b5e 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle-methods {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    margin-top: 12px;
+  }
+  .method-chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 13px; border-radius: 4px;
+    font-size: 10.5px; font-weight: 600;
+    color: #90caf9;
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 0.5px;
+  }
+  body.light-theme .method-chip {
+    background: rgba(26,35,126,0.06);
+    border-color: rgba(26,35,126,0.14);
+    color: #1a237e;
+  }
+  .method-chip.c1 { border-color: rgba(192,57,43,0.45); color: #ef9a9a; }
+  .method-chip.c2 { border-color: rgba(0,188,212,0.45); color: #80deea; }
+  .method-chip.c3 { border-color: rgba(243,156,18,0.45); color: #ffe082; }
+  .method-chip.c4 { border-color: rgba(0,230,118,0.45); color: #69f0ae; }
+  body.light-theme .method-chip.c1 { color: #c0392b; border-color: rgba(192,57,43,0.35); }
+  body.light-theme .method-chip.c2 { color: #007b9a; border-color: rgba(0,188,212,0.35); }
+  body.light-theme .method-chip.c3 { color: #b5720a; border-color: rgba(243,156,18,0.35); }
+  body.light-theme .method-chip.c4 { color: #007a39; border-color: rgba(0,230,118,0.35); }
+
+  /* ===== GRID DE BOTONES MÉTODOS ===== */
+  .method-nav-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 10px; width: 100%; max-width: 580px;
+    margin: 18px auto 0;
+    animation: fadeSlideUp 1s ease 0.7s both;
+  }
+
+  .method-btn {
+    position: relative; overflow: hidden;
+    padding: 16px 16px 14px;
+    border-radius: 9px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(.25,.8,.25,1);
+    text-align: left;
+    display: flex; flex-direction: column; gap: 4px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-primary);
+  }
+  body.light-theme .method-btn {
+    border-color: rgba(26,35,126,0.14);
+    background: rgba(255,255,255,0.75);
+    box-shadow: 0 2px 12px rgba(26,35,126,0.06);
+  }
+  .method-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity 0.28s;
+    border-radius: 8px;
+  }
+  .method-btn-1::before { background: linear-gradient(135deg, rgba(192,57,43,0.14) 0%, transparent 60%); }
+  .method-btn-2::before { background: linear-gradient(135deg, rgba(0,188,212,0.12) 0%, transparent 60%); }
+  .method-btn-3::before { background: linear-gradient(135deg, rgba(243,156,18,0.12) 0%, transparent 60%); }
+  .method-btn-4::before { background: linear-gradient(135deg, rgba(0,230,118,0.10) 0%, transparent 60%); }
+
+  .method-btn-1 { border-top: 2px solid var(--tecNM-red); }
+  .method-btn-2 { border-top: 2px solid var(--tecNM-cyan); }
+  .method-btn-3 { border-top: 2px solid var(--tecNM-gold); }
+  .method-btn-4 { border-top: 2px solid var(--tecNM-green); }
+
+  .method-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.3); }
+  .method-btn:hover::before { opacity: 1; }
+  body.light-theme .method-btn:hover { box-shadow: 0 8px 24px rgba(26,35,126,0.18); }
+
+  .method-btn-1:hover { border-color: var(--tecNM-red); }
+  .method-btn-2:hover { border-color: var(--tecNM-cyan); }
+  .method-btn-3:hover { border-color: var(--tecNM-gold); }
+  .method-btn-4:hover { border-color: var(--tecNM-green); }
+
+  .btn-num {
+    font-family: var(--mono); font-size: 8.5px;
+    letter-spacing: 2px; margin-bottom: 2px;
+    opacity: 0.75;
+  }
+  .method-btn-1 .btn-num { color: #ef9a9a; }
+  .method-btn-2 .btn-num { color: var(--tecNM-cyan); }
+  .method-btn-3 .btn-num { color: var(--tecNM-gold); }
+  .method-btn-4 .btn-num { color: var(--tecNM-green); }
+  body.light-theme .method-btn-1 .btn-num { color: var(--tecNM-red); }
+  body.light-theme .method-btn-3 .btn-num { color: #b5720a; }
+  body.light-theme .method-btn-4 .btn-num { color: #007a39; }
+
+  .btn-icon {
+    position: absolute; right: 13px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 24px; opacity: 0.18;
+    font-family: var(--mono);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .method-btn:hover .btn-icon { opacity: 0.4; transform: translateY(-50%) scale(1.15); }
+
+  /* ===== SECCIÓN INTEGRANTES ===== */
+  .team-section {
+    position: relative; z-index: 5;
+    width: 100%;
+    margin-top: 22px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    background: var(--team-bg);
+    padding: 14px 20px 12px;
+    animation: fadeSlideUp 1s ease 0.9s both;
+    transition: background 0.4s;
+  }
+  body.light-theme .team-section {
+    border-top-color: rgba(26,35,126,0.1);
+  }
+
+  .team-inner {
+    max-width: 720px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 16px; align-items: start;
+  }
+
+  .team-label {
+    font-family: var(--mono); font-size: 8.5px;
+    color: var(--tecNM-cyan); letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  body.light-theme .team-label { color: var(--tecNM-blue); }
+  .team-label::after { content: ''; flex: 1; height: 1px; background: rgba(0,188,212,0.25); }
+  body.light-theme .team-label::after { background: rgba(26,35,126,0.18); }
+
+  .members-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3px 18px;
+  }
+  .member-item {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  body.light-theme .member-item { border-bottom-color: rgba(26,35,126,0.06); }
+  .member-item:last-child { border-bottom: none; }
+  .member-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--member-dot); flex-shrink: 0;
+    box-shadow: 0 0 6px currentColor;
+  }
+  .member-name {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-secondary);
+    font-family: 'Exo 2', sans-serif;
+    line-height: 1.2; letter-spacing: 0.2px;
+  }
+
+  .teacher-box {
+    background: rgba(192,57,43,0.09);
+    border: 1px solid rgba(192,57,43,0.32);
+    border-radius: 9px;
+    padding: 12px 16px;
+    text-align: center;
+    min-width: 148px; flex-shrink: 0;
+    transition: all 0.4s;
+  }
+  body.light-theme .teacher-box {
+    background: rgba(192,57,43,0.05);
+    border-color: rgba(192,57,43,0.22);
+    box-shadow: 0 2px 12px rgba(192,57,43,0.08);
+  }
+  .teacher-label {
+    font-family: var(--mono); font-size: 7.5px;
+    color: var(--tecNM-red); letter-spacing: 2.5px;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .teacher-icon { font-size: 22px; margin-bottom: 4px; display: block; }
+  .teacher-name {
+    font-size: 10.5px; font-weight: 700;
+    color: var(--text-primary); line-height: 1.45;
+    font-family: 'Exo 2', sans-serif;
+  }
+
+  /* ===== BOTTOM BAR ===== */
+  .bottom-bar {
+    position: relative; z-index: 5;
+    background: var(--bottom-bg);
+    border-top: 1px solid var(--bottom-border);
+    padding: 7px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+    backdrop-filter: blur(8px);
+    transition: all 0.4s;
+  }
+  .bottom-bar span { font-size: 9.5px; color: var(--bottom-text); letter-spacing: 1px; font-family: var(--mono); }
+  .bottom-bar .arrow-hint { color: var(--tecNM-cyan); opacity: 0.65; animation: blink 2s ease infinite; }
+  body.light-theme .bottom-bar .arrow-hint { color: var(--tecNM-blue); }
+  @keyframes blink { 0%,100%{opacity:0.65} 50%{opacity:0.2} }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeSlideDown {
+    from { opacity:0; transform:translateY(-16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ===== SLIDES DE MÉTODO ===== */
+  .method-slide {
+    background: var(--slide-bg);
+    transition: background 0.4s;
+  }
+
+  .slide-header {
+    background: var(--header-bg);
+    padding: 11px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .slide-header h2 {
+    font-size: 15px; font-weight: 700; color: #fff; letter-spacing: 1.2px;
+    font-family: 'Orbitron', monospace;
+  }
+
+  .slide-header-logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .slide-header-logo .mini-logo {
+    width: 32px; height: 32px;
+    background: #fff; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding: 2px; flex-shrink: 0;
+  }
+  .slide-header-logo .mini-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+  .back-btn {
+    background: var(--back-btn-bg);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; padding: 5px 13px; border-radius: 5px;
+    font-family: 'Exo 2', sans-serif; font-size: 12px; font-weight: 600;
+    cursor: pointer; letter-spacing: 1px; transition: all 0.2s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.28); }
+
+  .slide-body {
+    padding: 14px 16px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 13px; flex: 1;
+    overflow-y: auto;
+  }
+  .slide-body.single-col { grid-template-columns: 1fr; }
+
+  /* ===== PANEL ===== */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 8px; padding: 13px;
+    transition: all 0.4s;
+  }
+  body.light-theme .panel {
+    box-shadow: 0 1px 6px rgba(26,35,126,0.06);
+  }
+  .panel-title {
+    font-size: 10.5px; letter-spacing: 2px; color: var(--tecNM-cyan);
+    font-family: var(--mono); margin-bottom: 10px; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  body.light-theme .panel-title { color: var(--tecNM-blue); }
+  .panel p { font-size: 12.5px; line-height: 1.65; color: var(--text-secondary); }
+  .panel p strong { color: var(--text-primary); font-weight: 700; }
+
+  /* ===== STEP LIST ===== */
+  .step-list { list-style: none; padding: 0; }
+  .step-list li {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 9px; font-size: 12.5px; color: var(--text-secondary);
+  }
+  .step-list li .step-num {
+    background: var(--tecNM-red); color: #fff; border-radius: 4px;
+    min-width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* ===== MATRIX DISPLAY ===== */
+  .matrix-display {
+    font-family: var(--mono); font-size: 11.5px;
+    background: var(--matrix-bg);
+    border: 1px solid var(--matrix-border);
+    border-radius: 6px; padding: 11px; margin-top: 8px;
+    line-height: 1.85; overflow-x: auto;
+    transition: all 0.4s;
+  }
+  .matrix-display .highlight { color: var(--tecNM-gold); }
+  .matrix-display .pivot { color: var(--tecNM-green); }
+  .matrix-display .zero { color: var(--text-muted); }
+  .matrix-display .cmt { color: var(--text-muted); font-style: italic; }
+  body.light-theme .matrix-display .pivot { color: #007a39; }
+  body.light-theme .matrix-display .highlight { color: #b5720a; }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid rgba(0,188,212,0.3);
+    border-left: 3px solid var(--tecNM-cyan);
+    border-radius: 0 6px 6px 0; padding: 11px;
+    font-family: var(--mono); font-size: 10.5px;
+    line-height: 1.75; color: #80cbc4; overflow-x: auto; margin-top: 8px;
+    transition: all 0.4s;
+  }
+  body.light-theme .code-block {
+    color: #0d5a5e;
+    border-color: rgba(26,35,126,0.2);
+    border-left-color: var(--tecNM-blue);
+  }
+  .code-kw { color: #7986cb; }
+  .code-fn { color: #4db6ac; }
+  .code-str { color: #aed581; }
+  .code-cmt { color: var(--text-muted); font-style: italic; }
+  .code-num { color: var(--tecNM-gold); }
+  body.light-theme .code-kw { color: #4050b5; }
+  body.light-theme .code-fn { color: #00838f; }
+  body.light-theme .code-num { color: #b5720a; }
+
+  /* ===== FORMULA BOX ===== */
+  .formula-box {
+    background: var(--formula-bg);
+    border: 1px solid var(--formula-border);
+    border-radius: 6px; padding: 10px;
+    font-family: var(--mono); font-size: 11.5px;
+    color: var(--formula-text); text-align: center; margin-top: 8px; line-height: 1.85;
+    transition: all 0.4s;
+  }
+
+  /* ===== GAUSS STEPS ===== */
+  .gauss-steps { margin-top: 8px; }
+  .gauss-step { display: none; animation: fadeIn 0.35s ease; }
+  .gauss-step.visible { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+  .step-controls { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .step-btn {
+    background: var(--step-btn-bg);
+    border: 1px solid var(--tecNM-cyan);
+    color: var(--tecNM-cyan);
+    padding: 5px 13px; border-radius: 4px;
+    font-family: 'Exo 2', sans-serif; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  body.light-theme .step-btn {
+    border-color: var(--tecNM-blue); color: var(--tecNM-blue);
+    background: rgba(26,35,126,0.07);
+  }
+  .step-btn:hover { opacity: 0.8; }
+  .step-btn:disabled { opacity: 0.3; cursor: default; }
+  .step-indicator { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
+
+  /* ===== TAGS ===== */
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 3px;
+    font-size: 9.5px; letter-spacing: 1px; font-weight: 600; margin: 2px;
+  }
+  .tag-red   { background: rgba(192,57,43,0.18);  color: #ef9a9a;  border: 1px solid rgba(192,57,43,0.38); }
+  .tag-cyan  { background: rgba(0,188,212,0.14);  color: #80deea;  border: 1px solid rgba(0,188,212,0.28); }
+  .tag-gold  { background: rgba(243,156,18,0.14); color: #ffe082;  border: 1px solid rgba(243,156,18,0.3); }
+  .tag-green { background: rgba(0,230,118,0.10);  color: #69f0ae;  border: 1px solid rgba(0,230,118,0.28); }
+  body.light-theme .tag-red   { color: var(--tecNM-red); }
+  body.light-theme .tag-cyan  { color: #007b9a; }
+  body.light-theme .tag-gold  { color: #b5720a; }
+  body.light-theme .tag-green { color: #007a39; }
+
+  /* ===== CRAMER TABLE ===== */
+  .cramer-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 10.5px; margin-top: 8px; }
+  .cramer-table th { background: var(--table-th-bg); color: var(--table-th-txt); padding: 6px 8px; text-align: center; border: 1px solid var(--table-border); }
+  .cramer-table td { padding: 5px 8px; text-align: center; border: 1px solid var(--table-border); color: var(--text-secondary); }
+  .cramer-table tr:nth-child(even) td { background: var(--table-td-alt); }
+  .cramer-table .highlight-td { color: var(--tecNM-gold); font-weight: 700; }
+  body.light-theme .cramer-table .highlight-td { color: #b5720a; }
+</style>
+</head>
+<body>
+
+<!-- Botón cambio de tema -->
+<button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar entre tema oscuro y claro">☀</button>
+
+<h2 class="sr-only">Presentación interactiva: Métodos de Solución de SEL — ISC TecNM Tijuana</h2>
+
+<!-- ===== PORTADA ===== -->
+<div id="slide-portada" class="slide active">
+
+  <!-- Fondo geométrico -->
+  <div class="geo-bg">
+    <svg viewBox="0 0 800 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="dotgrid" width="28" height="28" patternUnits="userSpaceOnUse">
+          <circle cx="14" cy="14" r="0.75" fill="#00bcd4" opacity="0.6"/>
+        </pattern>
+        <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1a237e"/>
+          <stop offset="100%" stop-color="#00bcd4"/>
+        </linearGradient>
+        <linearGradient id="lg2" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#c0392b"/>
+          <stop offset="100%" stop-color="#f39c12"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="700" fill="url(#dotgrid)"/>
+      <!-- Líneas perspectiva -->
+      <line x1="0" y1="350" x2="800" y2="350" stroke="#1a237e" stroke-width="0.6" opacity="0.7"/>
+      <line x1="400" y1="0" x2="400" y2="700" stroke="#1a237e" stroke-width="0.6" opacity="0.7"/>
+      <!-- Hexágonos -->
+      <polygon points="115,55 158,55 180,92 158,129 115,129 93,92" fill="none" stroke="url(#lg1)" stroke-width="1.2" opacity="0.55"/>
+      <polygon points="638,75 681,75 703,112 681,149 638,149 616,112" fill="none" stroke="url(#lg2)" stroke-width="1.2" opacity="0.45"/>
+      <polygon points="55,495 98,495 120,532 98,569 55,569 33,532" fill="none" stroke="#00e676" stroke-width="1" opacity="0.35"/>
+      <polygon points="698,415 741,415 763,452 741,489 698,489 676,452" fill="none" stroke="#f39c12" stroke-width="1" opacity="0.35"/>
+      <!-- Grid de matriz 3×3 decorativo -->
+      <g transform="translate(648,545)" opacity="0.3" stroke="#00bcd4" stroke-width="0.9" fill="none">
+        <rect x="0" y="0" width="17" height="17"/> <rect x="19" y="0" width="17" height="17"/> <rect x="38" y="0" width="17" height="17"/>
+        <rect x="0" y="19" width="17" height="17"/> <rect x="19" y="19" width="17" height="17"/> <rect x="38" y="19" width="17" height="17"/>
+        <rect x="0" y="38" width="17" height="17"/> <rect x="19" y="38" width="17" height="17"/> <rect x="38" y="38" width="17" height="17"/>
+      </g>
+      <!-- Corchetes de matriz -->
+      <g transform="translate(28,195)" opacity="0.25" stroke="#c0392b" stroke-width="1.6" fill="none">
+        <path d="M20,0 L0,0 L0,120 L20,120"/>
+        <path d="M30,20 L10,20 L10,100 L30,100"/>
+      </g>
+      <g transform="translate(738,195)" opacity="0.25" stroke="#00e676" stroke-width="1.6" fill="none">
+        <path d="M0,0 L20,0 L20,120 L0,120"/>
+        <path d="M-10,20 L10,20 L10,100 L-10,100"/>
+      </g>
+      <!-- Triángulo Gauss alusión -->
+      <polygon points="80,620 140,530 200,620" fill="none" stroke="#f39c12" stroke-width="0.8" opacity="0.2"/>
+      <line x1="80" y1="620" x2="200" y2="620" stroke="#f39c12" stroke-width="0.8" opacity="0.2"/>
+      <line x1="0" y1="0" x2="100" y2="100" stroke="#1a237e" stroke-width="0.6" opacity="0.45"/>
+      <line x1="800" y1="0" x2="700" y2="100" stroke="#c0392b" stroke-width="0.6" opacity="0.45"/>
+      <line x1="0" y1="700" x2="100" y2="600" stroke="#00e676" stroke-width="0.6" opacity="0.4"/>
+      <line x1="800" y1="700" x2="700" y2="600" stroke="#f39c12" stroke-width="0.6" opacity="0.4"/>
+      <!-- Círculos decorativos -->
+      <circle cx="400" cy="350" r="220" fill="none" stroke="#1a237e" stroke-width="0.5" opacity="0.3" stroke-dasharray="4 9"/>
+      <circle cx="400" cy="350" r="290" fill="none" stroke="#00bcd4" stroke-width="0.3" opacity="0.15" stroke-dasharray="2 13"/>
+      <!-- Eje determinante decorativo -->
+      <text x="688" y="552" font-family="monospace" font-size="10" fill="#f39c12" opacity="0.35">det</text>
+    </svg>
+  </div>
+
+  <!-- Partículas -->
+  <div class="particles" id="particles"></div>
+
+  <!-- ===== BARRA INSTITUCIONAL SUPERIOR ===== -->
+  <div class="inst-top-bar">
+    <div class="bar-accent-left"></div>
+    <div class="bar-content">
+      <div class="bar-logo-area">
+        <!-- Logo TecNM real con fallback a SVG generado -->
+        <div class="tecNM-logo-wrap">
+          <!-- Intentamos cargar la imagen proporcionada -->
+          <img 
+            src="OIP.webp" 
+            alt="Logo TecNM ITT"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <!-- SVG fallback inspirado en el logo real del TecNM-ITT -->
+          <svg class="tecNM-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+            <rect width="200" height="200" fill="white"/>
+            <!-- Engrane (referencia al logo) -->
+            <g transform="translate(100,90)" fill="#1a237e">
+              <circle r="35" fill="#1a237e"/>
+              <circle r="25" fill="white"/>
+              <!-- Dientes del engrane -->
+              <g>
+                <rect x="-5" y="-48" width="10" height="14" rx="2" fill="#1a237e"/>
+                <rect x="-5" y="34" width="10" height="14" rx="2" fill="#1a237e"/>
+                <rect x="34" y="-5" width="14" height="10" rx="2" fill="#1a237e"/>
+                <rect x="-48" y="-5" width="14" height="10" rx="2" fill="#1a237e"/>
+                <rect x="22" y="-43" width="10" height="14" rx="2" transform="rotate(45,27,-36)" fill="#1a237e"/>
+                <rect x="-32" y="29" width="10" height="14" rx="2" transform="rotate(45,-27,36)" fill="#1a237e"/>
+                <rect x="29" y="22" width="14" height="10" rx="2" transform="rotate(45,36,27)" fill="#1a237e"/>
+                <rect x="-43" y="-32" width="14" height="10" rx="2" transform="rotate(45,-36,-27)" fill="#1a237e"/>
+              </g>
+              <!-- Perfil indígena simplificado -->
+              <ellipse cx="4" cy="-5" rx="12" ry="16" fill="#1a237e"/>
+              <circle cx="4" cy="-12" r="8" fill="white"/>
+              <circle cx="4" cy="-12" r="6" fill="#1a237e"/>
+            </g>
+            <!-- Texto TecNM -->
+            <text x="100" y="168" font-family="Arial Black" font-size="14" font-weight="900" fill="#1a237e" text-anchor="middle">TecNM</text>
+            <text x="100" y="183" font-family="Arial" font-size="9" fill="#c0392b" text-anchor="middle">TIJUANA</text>
+          </svg>
+        </div>
+        <div class="inst-names">
+          <div class="inst-name-main">Instituto Tecnológico Nacional<br>de México · Campus Tijuana</div>
+          <div class="inst-name-sub">Departamento de Sistemas y Computación</div>
+        </div>
+      </div>
+      <div class="bar-right-info">
+        <span class="course-tag">ÁLGEBRA LINEAL · 2025</span>
+        <span class="dept-tag">ISC — INGENIERÍA EN SISTEMAS COMPUTACIONALES</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Franja de colores TecNM -->
+  <div class="color-stripe">
+    <span style="background:var(--tecNM-blue)"></span>
+    <span style="background:var(--tecNM-red)"></span>
+    <span style="background:var(--tecNM-gold)"></span>
+    <span style="background:var(--tecNM-green)"></span>
+    <span style="background:var(--tecNM-cyan)"></span>
+  </div>
+
+  <!-- Cuerpo principal -->
+  <div class="portada-main">
+
+    <div class="prog-badge">INGENIERÍA EN SISTEMAS COMPUTACIONALES</div>
+
+    <!-- Canvas 3D -->
+    <div class="canvas-3d-wrapper">
+      <canvas id="canvas3d"></canvas>
+      <div class="canvas-label">// VISUALIZACIÓN 3D · INTERSECCIÓN DE PLANOS EN ℝ³</div>
+    </div>
+
+    <!-- Título -->
+    <div class="main-title-wrap">
+      <div class="main-title-label">Unidad 3.4 — Álgebra Lineal Computacional</div>
+      <h1 class="main-title">Métodos de Solución de Sistemas<br>de Ecuaciones Lineales</h1>
+      <div class="subtitle-methods">
+        <span class="method-chip c1">Eliminación de Gauss</span>
+        <span class="method-chip c2">Gauss-Jordan</span>
+        <span class="method-chip c3">Inversa de una Matriz</span>
+        <span class="method-chip c4">Regla de Cramer</span>
+      </div>
+    </div>
+
+    <!-- Botones de navegación -->
+    <div class="method-nav-grid">
+      <button class="method-btn method-btn-1" onclick="showSlide('gauss')">
+        <span class="btn-num">MÉTODO 01</span>
+        Eliminación de Gauss
+        <span class="btn-icon">▽</span>
+      </button>
+      <button class="method-btn method-btn-2" onclick="showSlide('gauss-jordan')">
+        <span class="btn-num">MÉTODO 02</span>
+        Gauss-Jordan
+        <span class="btn-icon">⊞</span>
+      </button>
+      <button class="method-btn method-btn-3" onclick="showSlide('inversa')">
+        <span class="btn-num">MÉTODO 03</span>
+        Inversa de Matriz
+        <span class="btn-icon">⁻¹</span>
+      </button>
+      <button class="method-btn method-btn-4" onclick="showSlide('cramer')">
+        <span class="btn-num">MÉTODO 04</span>
+        Regla de Cramer
+        <span class="btn-icon">det</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sección integrantes -->
+  <div class="team-section">
+    <div class="team-inner">
+      <div>
+        <div class="team-label">Integrantes del equipo</div>
+        <div class="members-grid">
+          <div class="member-item">
+            <div class="member-dot"></div>
+            <div class="member-name">Gutiérrez Ortiz Gabriel Darío</div>
+          </div>
+          <div class="member-item">
+            <div class="member-dot"></div>
+            <div class="member-name">Ramírez Rodríguez Luis Arturo</div>
+          </div>
+          <div class="member-item">
+            <div class="member-dot"></div>
+            <div class="member-name">Zuno García Arath Gael</div>
+          </div>
+          <div class="member-item">
+            <div class="member-dot"></div>
+            <div class="member-name">Pérez Bojorquez Lesly Loreli</div>
+          </div>
+          <div class="member-item" style="grid-column:span 2">
+            <div class="member-dot" style="background:var(--tecNM-gold);box-shadow:0 0 6px var(--tecNM-gold)"></div>
+            <div class="member-name">Moreno Reyes Ricardo Kenay</div>
+          </div>
+        </div>
+      </div>
+      <div class="teacher-box">
+        <div class="teacher-label">Docente</div>
+        <span class="teacher-icon">👩‍🏫</span>
+        <div class="teacher-name">M.C. Diana<br>Gamboa Loaiza</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <span>Tecnológico Nacional de México · Tijuana, B.C. · ISC</span>
+    <span class="arrow-hint">Selecciona un método para explorar →</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE GAUSS ===== -->
+<div id="slide-gauss" class="slide method-slide">
+  <div class="slide-header">
+    <div class="slide-header-logo">
+      <div class="mini-logo">
+        <img src="OIP.webp" alt="TecNM" onerror="this.style.display='none'"/>
+      </div>
+      <h2>▽ ELIMINACIÓN DE GAUSS</h2>
+    </div>
+    <button class="back-btn" onclick="showSlide('portada')">← MENÚ</button>
+  </div>
+  <div class="slide-body">
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="panel">
+        <div class="panel-title">// DESCRIPCIÓN</div>
+        <p>Transforma el sistema <strong>Ax = b</strong> en un sistema triangular superior mediante <strong>operaciones elementales por filas</strong>. Se resuelve por <em>sustitución hacia atrás</em>.</p>
+        <div style="margin-top:8px;">
+          <span class="tag tag-cyan">O(n³)</span>
+          <span class="tag tag-gold">Triangulación</span>
+          <span class="tag tag-green">Back-substitution</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">// PASOS DEL ALGORITMO</div>
+        <ul class="step-list">
+          <li><span class="step-num">1</span>Construir la matriz aumentada [A|b]</li>
+          <li><span class="step-num">2</span>Seleccionar el pivote → fila i, columna i</li>
+          <li><span class="step-num">3</span>Eliminar entradas debajo del pivote</li>
+          <li><span class="step-num">4</span>Repetir para n−1 columnas</li>
+          <li><span class="step-num">5</span>Sustitución regresiva para encontrar x</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="panel">
+        <div class="panel-title">// DEMOSTRACIÓN PASO A PASO</div>
+        <p style="font-size:10.5px;color:var(--text-muted);margin-bottom:6px;">Sistema: 2x+y−z=8 | −3x−y+2z=−11 | −2x+y+2z=−3</p>
+        <div class="gauss-steps">
+          <div id="gs0" class="gauss-step visible">
+            <div class="matrix-display">
+<span class="cmt">// Matriz aumentada inicial [A|b]</span>
+<span class="pivot">[ 2</span>  <span class="highlight"> 1</span>  <span class="highlight">-1</span> | <span class="highlight"> 8</span> ]
+[<span class="highlight">-3</span>  <span class="highlight">-1</span>  <span class="highlight"> 2</span> | <span class="highlight">-11</span>]
+[<span class="highlight">-2</span>  <span class="highlight"> 1</span>  <span class="highlight"> 2</span> | <span class="highlight">-3</span> ]</div>
+          </div>
+          <div id="gs1" class="gauss-step">
+            <div class="matrix-display">
+<span class="cmt">// F2 ← F2 + (3/2)F1 | F3 ← F3 + F1</span>
+<span class="pivot">[ 2</span>  <span class="highlight"> 1</span>  <span class="highlight">-1</span> | <span class="highlight"> 8</span>  ]
+[<span class="zero"> 0</span>  <span class="pivot"> 0.5</span>  <span class="highlight"> 0.5</span> | <span class="highlight"> 1</span>  ]
+[<span class="zero"> 0</span>  <span class="highlight"> 2</span>  <span class="highlight"> 1</span>  | <span class="highlight"> 5</span>  ]</div>
+          </div>
+          <div id="gs2" class="gauss-step">
+            <div class="matrix-display">
+<span class="cmt">// F3 ← F3 − 4·F2 → triangular superior</span>
+<span class="pivot">[ 2</span>  <span class="highlight"> 1</span>   <span class="highlight">-1</span>  | <span class="highlight"> 8</span>  ]
+[<span class="zero"> 0</span>  <span class="pivot"> 0.5</span>  <span class="highlight"> 0.5</span> | <span class="highlight"> 1</span>  ]
+[<span class="zero"> 0</span>  <span class="zero"> 0</span>   <span class="pivot">-1</span>  | <span class="highlight"> 1</span>  ]</div>
+          </div>
+          <div id="gs3" class="gauss-step">
+            <div class="matrix-display">
+<span class="cmt">// Back-substitution → solución</span>
+z = <span class="pivot">-1</span>        (<span class="cmt">de fila 3</span>)
+y = (1 - 0.5z)/0.5 = <span class="pivot">3</span>
+x = (8 - y + z)/2 = <span class="pivot">2</span>
+
+<span class="highlight">∴ x = 2, y = 3, z = -1 ✓</span></div>
+          </div>
+        </div>
+        <div class="step-controls">
+          <button class="step-btn" id="gs-prev" onclick="gaussStep(-1)" disabled>◀ Prev</button>
+          <button class="step-btn" id="gs-next" onclick="gaussStep(1)">Next ▶</button>
+          <span class="step-indicator" id="gs-ind">Paso 1/4</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">// CÓDIGO PYTHON / MATLAB</div>
+        <div class="code-block">
+<span class="code-kw">import</span> numpy <span class="code-kw">as</span> <span class="code-fn">np</span>
+<span class="code-cmt"># Sistema Ax = b</span>
+A = np.array([[<span class="code-num">2</span>,<span class="code-num">1</span>,<span class="code-num">-1</span>],[<span class="code-num">-3</span>,<span class="code-num">-1</span>,<span class="code-num">2</span>],[<span class="code-num">-2</span>,<span class="code-num">1</span>,<span class="code-num">2</span>]])
+b = np.array([<span class="code-num">8</span>,<span class="code-num">-11</span>,<span class="code-num">-3</span>])
+x = np.<span class="code-fn">linalg.solve</span>(A, b)
+<span class="code-cmt"># → [ 2.  3. -1.]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <span>TecNM · ISC · Álgebra Lineal</span>
+    <span>▽ Sistema no singular → intersección única en ℝ³</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE GAUSS-JORDAN ===== -->
+<div id="slide-gauss-jordan" class="slide method-slide">
+  <div class="slide-header">
+    <div class="slide-header-logo">
+      <div class="mini-logo">
+        <img src="OIP.webp" alt="TecNM" onerror="this.style.display='none'"/>
+      </div>
+      <h2>⊞ MÉTODO GAUSS-JORDAN</h2>
+    </div>
+    <button class="back-btn" onclick="showSlide('portada')">← MENÚ</button>
+  </div>
+  <div class="slide-body">
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="panel">
+        <div class="panel-title">// DESCRIPCIÓN</div>
+        <p>Extiende Gauss para obtener la <strong>forma escalonada reducida</strong> (RREF). Elimina <em>arriba y abajo</em> de cada pivote hasta obtener la <strong>matriz identidad</strong> [I|x].</p>
+        <div style="margin-top:8px;">
+          <span class="tag tag-cyan">RREF</span>
+          <span class="tag tag-gold">Identidad</span>
+          <span class="tag tag-green">Sin back-sub</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">// DIFERENCIA CON GAUSS</div>
+        <div class="formula-box">
+Gauss:        U · x = c  (triangular superior)
+              → requiere sustitución regresiva
+
+Gauss-Jordan: I · x = x  (identidad)
+              → solución <span style="color:var(--tecNM-green)">directa e inmediata</span>
+        </div>
+        <p style="margin-top:8px;font-size:11.5px;color:var(--text-muted);">Útil para calcular la inversa de A haciendo [A|I] → [I|A⁻¹]</p>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="panel">
+        <div class="panel-title">// REDUCCIÓN A RREF</div>
+        <div class="matrix-display">
+<span class="cmt">// Paso 1: Mismo inicio que Gauss</span>
+[ 2  1 -1 |  8 ]
+[-3 -1  2 |-11 ]  → eliminación ↓
+[-2  1  2 | -3 ]
+
+<span class="cmt">// Paso 2: Escalar pivotes a 1</span>
+[ <span class="pivot">1</span>  0.5 -0.5 |  4  ]
+[ 0  <span class="pivot">1</span>   1   |  2  ]  → eliminar ↑↓
+[ 0  0  <span class="pivot">-1</span>  |  1  ]
+
+<span class="cmt">// Paso 3: RREF → solución directa</span>
+[ <span class="pivot">1</span>  0   0   | <span class="highlight"> 2</span>  ]  x₁ = 2
+[ 0  <span class="pivot">1</span>   0   | <span class="highlight"> 3</span>  ]  x₂ = 3
+[ 0  0   <span class="pivot">1</span>   | <span class="highlight">-1</span>  ]  x₃ = -1</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">// MATLAB / PYTHON</div>
+        <div class="code-block">
+<span class="code-cmt">%% MATLAB: Gauss-Jordan con rref()</span>
+A = [<span class="code-num">2</span> <span class="code-num">1</span> <span class="code-num">-1</span>; <span class="code-num">-3</span> <span class="code-num">-1</span> <span class="code-num">2</span>; <span class="code-num">-2</span> <span class="code-num">1</span> <span class="code-num">2</span>];
+b = [<span class="code-num">8</span>; <span class="code-num">-11</span>; <span class="code-num">-3</span>];
+Ab = [A b];
+R = <span class="code-fn">rref</span>(Ab)   <span class="code-cmt">% → [I | solución]</span>
+
+<span class="code-cmt"># Python equivalente</span>
+<span class="code-kw">from</span> sympy <span class="code-kw">import</span> Matrix
+Ab = Matrix([[<span class="code-num">2</span>,<span class="code-num">1</span>,<span class="code-num">-1</span>,<span class="code-num">8</span>],
+             [<span class="code-num">-3</span>,<span class="code-num">-1</span>,<span class="code-num">2</span>,<span class="code-num">-11</span>],
+             [<span class="code-num">-2</span>,<span class="code-num">1</span>,<span class="code-num">2</span>,<span class="code-num">-3</span>]])
+R, pivots = Ab.<span class="code-fn">rref</span>()</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <span>TecNM · ISC · Álgebra Lineal</span>
+    <span>⊞ Pivoteo completo · O(n³) operaciones</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE INVERSA ===== -->
+<div id="slide-inversa" class="slide method-slide">
+  <div class="slide-header">
+    <div class="slide-header-logo">
+      <div class="mini-logo">
+        <img src="OIP.webp" alt="TecNM" onerror="this.style.display='none'"/>
+      </div>
+      <h2>⁻¹ INVERSA DE MATRIZ</h2>
+    </div>
+    <button class="back-btn" onclick="showSlide('portada')">← MENÚ</button>
+  </div>
+  <div class="slide-body">
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="panel">
+        <div class="panel-title">// FUNDAMENTO</div>
+        <p>Si <strong>det(A) ≠ 0</strong>, existe A⁻¹ tal que <strong>AA⁻¹ = I</strong>. La solución al sistema es:</p>
+        <div class="formula-box">
+Ax = b
+A⁻¹(Ax) = A⁻¹b
+<span style="color:var(--tecNM-green)">x = A⁻¹ · b</span>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="tag tag-cyan">det(A) ≠ 0</span>
+          <span class="tag tag-red">Costoso O(n³)</span>
+          <span class="tag tag-gold">Múltiples b</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">// CÁLCULO VÍA GAUSS-JORDAN</div>
+        <div class="matrix-display">
+<span class="cmt">// [A | I]  →  [I | A⁻¹]</span>
+[ 2  1 -1 | 1 0 0 ]
+[-3 -1  2 | 0 1 0 ]  →→→
+[-2  1  2 | 0 0 1 ]
+
+<span class="cmt">// Resultado:</span>
+A⁻¹ = [ <span class="highlight"> 4   3  -1</span> ]
+      [ <span class="highlight">-2  -2   1</span> ]
+      [ <span class="highlight"> 5   4  -1</span> ]
+
+<span class="cmt">// Verificar: A·A⁻¹ = I ✓</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="panel">
+        <div class="panel-title">// CONDICIONES DE EXISTENCIA</div>
+        <ul class="step-list">
+          <li><span class="step-num">✓</span>A debe ser <strong>cuadrada</strong> (n×n)</li>
+          <li><span class="step-num">✓</span><strong>det(A) ≠ 0</strong> → matriz no singular</li>
+          <li><span class="step-num">✓</span>Las filas son <strong>linealmente independientes</strong></li>
+          <li><span class="step-num">✗</span>Si det(A)=0 → sistema <strong>singular</strong>, no hay inversa única</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="panel-title">// CÓDIGO MATLAB / PYTHON</div>
+        <div class="code-block">
+<span class="code-cmt">%% MATLAB</span>
+A = [<span class="code-num">2</span> <span class="code-num">1</span> <span class="code-num">-1</span>; <span class="code-num">-3</span> <span class="code-num">-1</span> <span class="code-num">2</span>; <span class="code-num">-2</span> <span class="code-num">1</span> <span class="code-num">2</span>];
+b = [<span class="code-num">8</span>; <span class="code-num">-11</span>; <span class="code-num">-3</span>];
+Ainv = <span class="code-fn">inv</span>(A);
+x = Ainv * b   <span class="code-cmt">% → [2; 3; -1]</span>
+det(A)          <span class="code-cmt">% → -2 (≠0, existe A⁻¹)</span>
+
+<span class="code-cmt"># Python/NumPy</span>
+Ainv = np.<span class="code-fn">linalg.inv</span>(A)
+x = Ainv @ b
+np.<span class="code-fn">linalg.det</span>(A) <span class="code-cmt"># -2.0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <span>TecNM · ISC · Álgebra Lineal</span>
+    <span>⁻¹ Ventaja: mismo A⁻¹ para distintos vectores b</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE CRAMER ===== -->
+<div id="slide-cramer" class="slide method-slide">
+  <div class="slide-header">
+    <div class="slide-header-logo">
+      <div class="mini-logo">
+        <img src="OIP.webp" alt="TecNM" onerror="this.style.display='none'"/>
+      </div>
+      <h2>det REGLA DE CRAMER</h2>
+    </div>
+    <button class="back-btn" onclick="showSlide('portada')">← MENÚ</button>
+  </div>
+  <div class="slide-body">
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="panel">
+        <div class="panel-title">// DEFINICIÓN</div>
+        <p>Cada variable <strong>xᵢ</strong> se obtiene como el cociente de determinantes: se <strong>reemplaza la i-ésima columna</strong> de A por el vector b.</p>
+        <div class="formula-box">
+xᵢ = det(Aᵢ) / det(A)
+
+donde Aᵢ = A con col. i <span style="color:var(--tecNM-gold)">← b</span>
+
+Condición: <span style="color:var(--tecNM-green)">det(A) ≠ 0</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">// DETERMINANTES DEL EJEMPLO</div>
+        <table class="cramer-table">
+          <tr><th>Variable</th><th>Matriz Aᵢ</th><th>det(Aᵢ)</th><th>xᵢ = det/det(A)</th></tr>
+          <tr><td>det(A)</td><td>A original</td><td class="highlight-td">−2</td><td>—</td></tr>
+          <tr><td>x₁</td><td>col 1 ← b</td><td class="highlight-td">−4</td><td class="highlight-td">2</td></tr>
+          <tr><td>x₂</td><td>col 2 ← b</td><td class="highlight-td">−6</td><td class="highlight-td">3</td></tr>
+          <tr><td>x₃</td><td>col 3 ← b</td><td class="highlight-td">2</td><td class="highlight-td">−1</td></tr>
+        </table>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <div class="panel">
+        <div class="panel-title">// COMPARATIVA DE MÉTODOS</div>
+        <table class="cramer-table">
+          <tr><th>Método</th><th>Complejidad</th><th>Mejor para</th></tr>
+          <tr><td>Gauss</td><td class="highlight-td">O(n³)</td><td>General, n grande</td></tr>
+          <tr><td>Gauss-Jordan</td><td class="highlight-td">O(n³)</td><td>Inversa, RREF</td></tr>
+          <tr><td>Inversa</td><td class="highlight-td">O(n³)</td><td>Múltiples b</td></tr>
+          <tr><td>Cramer</td><td style="color:#ef9a9a;font-weight:700;">O(n!)</td><td>n ≤ 3, analítico</td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-title">// CÓDIGO PYTHON</div>
+        <div class="code-block">
+<span class="code-kw">import</span> numpy <span class="code-kw">as</span> np
+
+<span class="code-fn">def</span> cramer(A, b):
+    det_A = np.<span class="code-fn">linalg.det</span>(A)
+    n = len(b); x = []
+    <span class="code-kw">for</span> i <span class="code-kw">in</span> range(n):
+        Ai = A.copy()
+        Ai[:, i] = b  <span class="code-cmt"># reemplazar col i</span>
+        x.append(np.<span class="code-fn">linalg.det</span>(Ai)/det_A)
+    <span class="code-kw">return</span> np.array(x)
+
+<span class="code-cmt"># → [2. 3. -1.]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <span>TecNM · ISC · Álgebra Lineal</span>
+    <span>det Cramer: elegante para 2×2 y 3×3, impráctica para n grande</span>
+  </div>
+</div>
+
+<!-- Three.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// ====== TEMA ======
+let isLight = false;
+function toggleTheme() {
+  isLight = !isLight;
+  document.body.classList.toggle('light-theme', isLight);
+  document.querySelector('.theme-toggle').textContent = isLight ? '🌙' : '☀';
+  // Re-render three.js bg color
+  if (renderer) {
+    renderer.setClearColor(isLight ? 0xf0f4ff : 0x000000, isLight ? 0.3 : 0);
+  }
+}
+
+// ====== PARTÍCULAS ======
+(function() {
+  const container = document.getElementById('particles');
+  const colors = ['#00bcd4','#1a237e','#00e676','#f39c12','#c0392b'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${Math.random()*2.5+1}px;
+      height: ${Math.random()*2.5+1}px;
+      border-radius: 50%;
+      animation-duration: ${9 + Math.random()*14}s;
+      animation-delay: ${-Math.random()*12}s;
+      opacity: ${0.3 + Math.random()*0.5};
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// ====== NAVEGACIÓN ======
+const methodClasses = ['method-gauss','method-gauss-jordan','method-inversa','method-cramer'];
+function showSlide(id) {
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  const key = id === 'portada' ? 'portada' : id;
+  const target = key === 'portada'
+    ? document.getElementById('slide-portada')
+    : document.getElementById('slide-' + id);
+  if (target) target.classList.add('active');
+
+  // Aplicar tema de método
+  document.body.classList.remove(...methodClasses);
+  if (id === 'gauss')        document.body.classList.add('method-gauss');
+  if (id === 'gauss-jordan') document.body.classList.add('method-gauss-jordan');
+  if (id === 'inversa')      document.body.classList.add('method-inversa');
+  if (id === 'cramer')       document.body.classList.add('method-cramer');
+
+  window.scrollTo(0, 0);
+}
+
+// ====== GAUSS STEP CONTROL ======
+let gaussCurrent = 0;
+const gaussTotal = 4;
+function gaussStep(dir) {
+  document.getElementById('gs' + gaussCurrent).classList.remove('visible');
+  gaussCurrent = Math.max(0, Math.min(gaussTotal - 1, gaussCurrent + dir));
+  document.getElementById('gs' + gaussCurrent).classList.add('visible');
+  document.getElementById('gs-prev').disabled = gaussCurrent === 0;
+  document.getElementById('gs-next').disabled = gaussCurrent === gaussTotal - 1;
+  document.getElementById('gs-ind').textContent = `Paso ${gaussCurrent + 1}/${gaussTotal}`;
+}
+
+// ====== THREE.JS 3D CANVAS ======
+let renderer;
+const canvas = document.getElementById('canvas3d');
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(canvas.parentElement.clientWidth, 175);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, canvas.parentElement.clientWidth / 175, 0.1, 100);
+  camera.position.set(5, 3.5, 6);
+  camera.lookAt(0, 0, 0);
+
+  const gridHelper = new THREE.GridHelper(8, 12, 0x1e2a3a, 0x1e2a3a);
+  scene.add(gridHelper);
+
+  const axMat = new THREE.LineBasicMaterial({ vertexColors: true });
+  const axGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0,0,0), new THREE.Vector3(3,0,0),
+    new THREE.Vector3(0,0,0), new THREE.Vector3(0,3,0),
+    new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,3)
+  ]);
+  axGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([
+    1,.2,.2,  1,.2,.2,
+    .2,1,.4,  .2,1,.4,
+    .2,.6,1,  .2,.6,1
+  ]), 3));
+  scene.add(new THREE.Line(axGeo, axMat));
+
+  function makePlane(color, opacity, nx, ny, nz, d) {
+    const geo = new THREE.PlaneGeometry(5, 5);
+    const mat = new THREE.MeshBasicMaterial({ color, opacity, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+    const mesh = new THREE.Mesh(geo, mat);
+    const normal = new THREE.Vector3(nx, ny, nz).normalize();
+    const up = new THREE.Vector3(0, 1, 0);
+    const quat = new THREE.Quaternion().setFromUnitVectors(up, normal);
+    mesh.setRotationFromQuaternion(quat);
+    mesh.position.set(nx * d, ny * d, nz * d);
+    const wf = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, wireframe: true, opacity: 0.3, transparent: true }));
+    wf.setRotationFromQuaternion(quat);
+    wf.position.copy(mesh.position);
+    scene.add(mesh); scene.add(wf);
+    return mesh;
+  }
+
+  const p1 = makePlane(0xc0392b, 0.25, 2,  1, -1, 1.0);
+  const p2 = makePlane(0x00bcd4, 0.22, -3, -1,  2, -1.5);
+  const p3 = makePlane(0xf39c12, 0.22, -2,  1,  2, -0.4);
+
+  const sphereGeo = new THREE.SphereGeometry(0.12, 16, 16);
+  const sphereMat = new THREE.MeshBasicMaterial({ color: 0x00e676 });
+  const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+  sphere.position.set(0.3, 0.5, -0.2);
+  scene.add(sphere);
+
+  const ringGeo = new THREE.RingGeometry(0.18, 0.24, 24);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x00e676, opacity: 0.6, transparent: true, side: THREE.DoubleSide });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.position.copy(sphere.position);
+  scene.add(ring);
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.012;
+    p1.rotation.z = Math.sin(t * 0.3) * 0.15;
+    p2.rotation.x = Math.cos(t * 0.25) * 0.12;
+    p3.rotation.y = Math.sin(t * 0.2 + 1) * 0.1;
+    camera.position.x = Math.cos(t * 0.18) * 6.5;
+    camera.position.z = Math.sin(t * 0.18) * 6.5;
+    camera.position.y = 3.5 + Math.sin(t * 0.12) * 0.5;
+    camera.lookAt(0, 0, 0);
+    ring.scale.setScalar(1 + Math.sin(t * 3) * 0.15);
+    ring.lookAt(camera.position);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    const w = canvas.parentElement.clientWidth;
+    renderer.setSize(w, 175);
+    camera.aspect = w / 175;
+    camera.updateProjectionMatrix();
+  });
+} catch(e) {
+  console.warn('Three.js no disponible:', e);
+}
+</script>
+</body>
+</html>
